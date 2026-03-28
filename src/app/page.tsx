@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { Plus, BarChart3, Clock, Rocket } from "lucide-react"
+import { GlassButton } from "@/components/ui/GlassButton"
 
 export default function Home() {
   return (
@@ -17,7 +18,7 @@ export default function Home() {
 
       {/* Quick Action Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="glass-card p-6 flex flex-col gap-4 group cursor-pointer border-blue-500/20 hover:scale-[1.02]">
+        <div className="glass-premium glass-refraction light-sweep-trigger p-6 flex flex-col gap-4 group cursor-pointer hover:scale-[1.02]">
           <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 group-hover:accent-glow transition-all">
             <Plus className="w-6 h-6" />
           </div>
@@ -27,7 +28,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="glass-card p-6 flex flex-col gap-4 group cursor-pointer border-purple-500/20 hover:scale-[1.02]">
+        <div className="glass-premium glass-refraction light-sweep-trigger p-6 flex flex-col gap-4 group cursor-pointer hover:scale-[1.02]">
           <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:shadow-[0_0_20px_rgba(168,85,247,0.4)] transition-all">
             <BarChart3 className="w-6 h-6" />
           </div>
@@ -37,7 +38,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="glass-card p-6 flex flex-col gap-4 group cursor-pointer border-amber-500/20 hover:scale-[1.02]">
+        <div className="glass-premium glass-refraction light-sweep-trigger p-6 flex flex-col gap-4 group cursor-pointer hover:scale-[1.02]">
           <div className="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400 group-hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] transition-all">
             <Clock className="w-6 h-6" />
           </div>
@@ -64,7 +65,7 @@ export default function Home() {
           {[1, 2].map((i) => (
             <div key={i} className="glass-card p-6 flex items-center justify-between group overflow-hidden relative">
               <div className="flex items-center gap-6">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600/20 to-purple-600/20 border border-white/5 flex items-center justify-center text-2xl font-bold text-white/80">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-600/20 to-purple-600/20 border border-white/5 flex items-center justify-center text-2xl font-bold text-white/80" style={{ borderRadius: 'var(--radius)' }}>
                   {i === 1 ? "FL" : "PR"}
                 </div>
                 <div>

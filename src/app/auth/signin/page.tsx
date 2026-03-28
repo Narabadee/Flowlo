@@ -55,10 +55,14 @@ export default function SignInPage() {
               <input
                 type="email"
                 placeholder="name@example.com"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                className="w-full bg-white/5 border border-white/10 px-4 py-3 text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                style={{ borderRadius: 'var(--radius)' }}
               />
             </div>
-            <button className="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]">
+            <button 
+              className="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]"
+              style={{ borderRadius: 'var(--radius)' }}
+            >
               Send Magic Link
             </button>
           </form>

@@ -32,7 +32,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-[#0a0c10]">
         <Sidebar />
-        <main className="flex-1 ml-64 p-8 relative overflow-hidden min-h-screen">
+        <main className="flex-1 ml-[18rem] p-8 relative overflow-hidden min-h-screen">
           <div className="max-w-7xl mx-auto animate-fade-in">
             {children}
           </div>
