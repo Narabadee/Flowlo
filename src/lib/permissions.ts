@@ -1,5 +1,5 @@
 import prisma from "@/lib/prisma"
-import { Role } from "@prisma/client"
+import { Role } from "@/lib/constants"
 
 export async function hasWorkspaceRole(userId: string, workspaceId: string, allowedRoles: Role[]) {
   const member = await prisma.workspaceMember.findUnique({

@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 // NextAuth Models
@@ -13,12 +13,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -45,6 +45,11 @@ model User {
   
   // Workspace relations
   memberships   WorkspaceMember[]
+  comments      Comment[]
+  activity      ActivityLog[]
+  attachments   Attachment[]
+  notifications Notification[]
+  taskAssignments TaskAssignment[] @relation("UserAssignments")
 }
 
 model VerificationToken {
@@ -68,17 +73,13 @@ model Workspace {
   projects    Project[]
 }
 
-enum Role {
-  ADMIN
-  MEMBER
-  VIEWER
-}
-
+// Enums converted to Strings for SQLite compatibility
+// Role: ADMIN, MEMBER, VIEWER
 model WorkspaceMember {
   id          String   @id @default(cuid())
   workspaceId String
   userId      String
-  role        Role     @default(MEMBER)
+  role        String   @default("MEMBER")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -88,21 +89,160 @@ model WorkspaceMember {
   @@unique([workspaceId, userId])
 }
 
-enum ProjectType {
-  KANBAN
-  SCRUM
-}
-
+// ProjectType: KANBAN, SCRUM
 model Project {
   id          String      @id @default(cuid())
   name        String
+  key         String?     // e.g., FLOW
   description String?
-  type        ProjectType @default(KANBAN)
+  type        String      @default("KANBAN")
   workspaceId String
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
   workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   
-  // Tasks will be added in Phase 2
+  columns     Column[]
+  tasks       Task[]
+  sprints     Sprint[]
+  epics       Epic[]
+}
+
+// SprintStatus: PLANNED, ACTIVE, COMPLETED
+model Sprint {
+  id          String       @id @default(cuid())
+  name        String
+  startDate   DateTime?
+  endDate     DateTime?
+  status      String       @default("PLANNED")
+  projectId   String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks       Task[]
+}
+
+model Epic {
+  id          String   @id @default(cuid())
+  name        String
+  description String?  
+  color       String   @default("#3b82f6")
+  projectId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks       Task[]
+}
+
+// StatusCategory: TO_DO, IN_PROGRESS, DONE
+model Column {
+  id          String         @id @default(cuid())
+  name        String
+  category    String         @default("TO_DO")
+  order       Float          @default(0)
+  wipLimit    Int?
+  projectId   String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  project     Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks       Task[]
+}
+
+// Priority: LOW, MEDIUM, HIGH, CRITICAL
+// IssueType: TASK, BUG, STORY, SUBTASK
+model Task {
+  id          String      @id @default(cuid())
+  key         String?     // e.g., FLOW-1
+  title       String
+  description String?     
+  type        String      @default("TASK")
+  priority    String      @default("MEDIUM")
+  order       Float       @default(0)
+  storyPoints Int?
+  labels      String      @default("") // Scalar list converted to JSON string or CSV
+  startDate   DateTime?
+  endDate     DateTime?
+  
+  columnId    String
+  projectId   String
+  sprintId    String?
+  epicId      String?
+  creatorId   String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  column      Column      @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sprint      Sprint?     @relation(fields: [sprintId], references: [id], onDelete: SetNull)
+  epic        Epic?       @relation(fields: [epicId], references: [id], onDelete: SetNull)
+  assignees   TaskAssignment[]
+  comments    Comment[]
+  activity    ActivityLog[]
+  attachments Attachment[]
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String   
+  taskId    String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  type        String   // e.g., "STATUS_CHANGE", "PRIORITY_CHANGE", "ASSIGNED"
+  description String
+  taskId      String
+  userId      String
+  createdAt   DateTime @default(now())
+
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  type      String   // e.g., "image/png", "application/pdf"
+  size      Int?     // size in bytes
+  taskId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TaskAssignment {
+  taskId      String
+  userId      String
+  assignedAt  DateTime @default(now())
+
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade, name: "UserAssignments")
+
+  @@id([taskId, userId])
+}
+
+// NotificationType: ASSIGNED, MENTIONED, DUE_SOON, PROJECT_INVITE, TASK_DONE
+model Notification {
+  id          String           @id @default(cuid())
+  userId      String           // Recipient
+  type        String
+  title       String
+  message     String
+  link        String?          // URL to the task or project
+  read        Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

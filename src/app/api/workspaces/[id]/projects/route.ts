@@ -3,9 +3,10 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import prisma from "@/lib/prisma"
 import { isAdmin, isMember } from "@/lib/permissions"
-import { ProjectType } from "@prisma/client"
+import { ProjectType } from "@/lib/constants"
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -24,7 +25,8 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
   return NextResponse.json(projects)
 }
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -47,6 +49,16 @@ export async function POST(req: Request, { params }: { params: { id: string } })
       description,
       type: (type as ProjectType) || ProjectType.KANBAN,
       workspaceId,
+      columns: {
+        create: [
+          { name: "To Do", order: 1000 },
+          { name: "In Progress", order: 2000 },
+          { name: "Done", order: 3000 },
+        ],
+      },
+    },
+    include: {
+      columns: true,
     },
   })
 
